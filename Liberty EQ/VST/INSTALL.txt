@@ -1,0 +1,23 @@
+LIBERTY EQ - INSTALL (Windows, 64-bit VST3)
+
+1. Close your DAW (Ableton Live, FL Studio, Reaper, etc.).
+2. Copy the folder "LibertyEQ.vst3" from this folder into:
+
+       C:\Program Files\Common Files\VST3\
+
+   Windows will ask for permission. Say yes.
+3. Open your DAW and rescan plugins.
+     Ableton Live:  Preferences > Plug-ins > Rescan
+     FL Studio:     Plugin database > Find plugins
+     Reaper:        Preferences > Plug-ins > VST > Re-scan
+4. Add "Liberty EQ" to a track. It is listed under Liberty Music Ray.
+
+Needs 64-bit Windows 10 or 11 and a host that supports VST3.
+Not for macOS or Linux yet.
+
+To uninstall, delete the LibertyEQ.vst3 folder from the VST3 folder above.
+
+Quick guide:  ..\repo\docs\QUICK_GUIDE.md
+Music, presets, repos:  https://hyperfollow.com/LibertyMusicRay
+
+VST is a registered trademark of Steinberg Media Technologies GmbH.
