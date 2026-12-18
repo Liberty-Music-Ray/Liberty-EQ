@@ -9,7 +9,7 @@ You need:
 - CMake 3.25 or newer.
 - Git.
 
-Get the source, then from the `repo` folder in PowerShell, one command per line:
+Get the source (new to git? see [GIT_FOR_BEGINNERS.md](GIT_FOR_BEGINNERS.md)), then from the `repo` folder in PowerShell, one command per line:
 
 ```
 git clone https://github.com/Liberty-Music-Ray/Liberty-EQ.git

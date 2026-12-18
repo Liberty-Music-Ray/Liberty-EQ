@@ -24,6 +24,8 @@ The plugin is then in `Liberty-EQ\Liberty EQ\VST`.
 
 **Option 2:** click the green Code button on GitHub, then Download ZIP, and open `Liberty EQ/VST` inside it.
 
+**New to git?** No problem. [Git for beginners](Liberty%20EQ/repo/docs/GIT_FOR_BEGINNERS.md) shows where to download Git and how to use it, step by step. Learning it is a good skill to pick up.
+
 Then follow `INSTALL.txt` in that folder. Short version: copy `LibertyEQ.vst3` into `C:\Program Files\Common Files\VST3\` and rescan plugins in your DAW.
 
 New to it? Read the [Quick Guide](Liberty%20EQ/repo/docs/QUICK_GUIDE.md). It takes five minutes.
