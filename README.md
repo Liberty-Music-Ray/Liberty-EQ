@@ -6,6 +6,8 @@ A free 12-band dynamic equalizer plugin (VST3, Windows) made for bass music, wit
 
 ![Liberty EQ window](images/liberty-eq-window.png)
 
+**[Download Liberty EQ 1.0.0 (Windows VST3, zip)](https://github.com/Liberty-Music-Ray/Liberty-EQ/raw/main/LibertyEQ-1.0.0-Windows-VST3.zip)**: unzip it and follow `INSTALL.txt` inside.
+
 Music, presets and more from Liberty Music Ray: <https://hyperfollow.com/LibertyMusicRay>
 
 ## Get just the plugin
