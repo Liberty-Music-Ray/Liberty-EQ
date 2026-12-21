@@ -10,6 +10,8 @@ A free 12-band dynamic equalizer plugin (VST3, Windows) made for bass music, wit
 
 Music, presets and more from Liberty Music Ray: <https://hyperfollow.com/LibertyMusicRay>
 
+Questions, bug reports or collaboration: libertymediaart@gmail.com (or open an issue here).
+
 ## Get just the plugin
 
 You do not need the source code. The finished plugin is in the folder [`Liberty EQ/VST`](Liberty%20EQ/VST).
@@ -58,6 +60,10 @@ New to it? Read the [Quick Guide](Liberty%20EQ/repo/docs/QUICK_GUIDE.md). It tak
 See [docs/BUILDING.md](Liberty%20EQ/repo/docs/BUILDING.md). It covers building, the code layout, and the rules for forks.
 
 If you fork this project, please keep the `NOTICE` file and credit this repository (https://github.com/Liberty-Music-Ray/Liberty-EQ) as the original source in your README.
+
+## Also from Liberty Music Ray
+
+[Liberty Limiter](https://github.com/Liberty-Music-Ray/Liberty-Limiter): a free limiter with a sidechain duck and six colors.
 
 ## Credits
 
