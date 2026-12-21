@@ -1,6 +1,6 @@
 {
   "Name": "LibertyEQ",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Factory Info": {
     "Vendor": "Liberty Music Ray",
     "URL": "https://hyperfollow.com/LibertyMusicRay",
@@ -17,7 +17,7 @@
       "Category": "Audio Module Class",
       "Name": "Liberty EQ",
       "Vendor": "Liberty Music Ray",
-      "Version": "1.0.0",
+      "Version": "1.0.1",
       "SDKVersion": "VST 3.8.1",
       "Sub Categories": [
         "Fx",
@@ -33,7 +33,7 @@
       "Category": "Component Controller Class",
       "Name": "Liberty EQ Controller",
       "Vendor": "Liberty Music Ray",
-      "Version": "1.0.0",
+      "Version": "1.0.1",
       "SDKVersion": "VST 3.8.1",
       "Class Flags": 0,
       "Cardinality": 2147483647,
