@@ -552,7 +552,7 @@ void EqUi::drawLogo (Canvas& c)
 
 void EqUi::drawFooter (Canvas& c)
 {
-    c.text ("Liberty Music Ray  |  Liberty EQ 1.0.0  |  VST is a registered trademark of Steinberg Media Technologies GmbH", 16, 690, 900, 16, 9.5f, false, Align::Left, 0x5A5368);
+    c.text ("Liberty Music Ray  |  Liberty EQ 1.0.1  |  VST is a registered trademark of Steinberg Media Technologies GmbH", 16, 690, 900, 16, 9.5f, false, Align::Left, 0x5A5368);
     // small logo button: opens the HyperFollow page
     const Rect b { 984, 688, 180, 20 };
     const bool hot = hoverHit_ >= 0 && hoverHit_ < (int) hits_.size() && hits_[(size_t) hoverHit_].a == aLink && hits_[(size_t) hoverHit_].kind == kAction;
@@ -586,6 +586,7 @@ void EqUi::drawHeader (Canvas& c)
     c.text (host_->abSlot() == 0 ? "A" : "B", 712, 12, 56, 28, 12, true, Align::Center, 0x000000, 0.0f);
     chip (c, { 776, 12, 50, 28 }, "Undo", false, CYAN, kAction, aUndo);
     chip (c, { 832, 12, 50, 28 }, "Redo", false, CYAN, kAction, aRedo);
+    drawHistory (c);
     cycleChip (c, { 920, 12, 150, 28 }, eq::globalId (eq::gpPhase), nullptr, GREEN);
     cycleChip (c, { 1084, 12, 80, 28 }, eq::globalId (eq::gpBypass), "Bypass ", ORANGE);
     // A/B label drawn over the chip text
@@ -593,6 +594,32 @@ void EqUi::drawHeader (Canvas& c)
     c.text (host_->abSlot() == 0 ? "A" : "B", 714, 14, 22, 24, 13, true, Align::Center, host_->abSlot() == 0 ? CYAN : 0xFFFFFF);
     c.text (host_->abSlot() == 0 ? "B" : "A", 738, 14, 26, 24, 12, false, Align::Center, MUTED);
     (void) 0;
+}
+
+// History slider: one stop for every saved step (each knob move, preset or band change).
+// Drag left to go back, right to go forward. Handy after clicking a preset by accident.
+static constexpr float kHistX = 712.0f, kHistW = 170.0f;
+
+void EqUi::seekFromX (float x)
+{
+    const int n = host_->historySize();
+    if (n < 2) return;
+    const float t = std::max (0.0f, std::min (1.0f, (toLogical (x, 0).x - kHistX) / kHistW));
+    host_->seekHistory ((int) std::floor (t * (float) (n - 1) + 0.5f));
+}
+
+void EqUi::drawHistory (Canvas& c)
+{
+    const int n = host_->historySize(), pos = host_->historyPos();
+    char label[32];
+    std::snprintf (label, sizeof label, "History %d/%d", pos + 1, n);
+    c.text (label, 636, 43, 74, 18, 9.5f, false, Align::Left, n > 1 ? 0xB8B2C6 : MUTED);
+    const float ty = 52.0f;
+    c.fillRect (kHistX, ty - 2, kHistW, 4, 2, EDGE);
+    const float t = n > 1 ? (float) pos / (float) (n - 1) : 0.0f;
+    if (n > 1) c.fillRect (kHistX, ty - 2, std::max (4.0f, kHistW * t), 4, 2, CYAN, 0.8f);
+    c.fillCircle (kHistX + kHistW * t, ty, 5, n > 1 ? 0xFFFFFF : MUTED);
+    addHit ({ kHistX - 6, 42, kHistW + 12, 20 }, kHistory, 0);
 }
 
 void EqUi::drawGraph (Canvas& c)
@@ -1052,6 +1079,11 @@ void EqUi::mouseDown (float x, float y, bool right, bool dbl, bool shift)
             break;
         }
         case kCycle: cycleParam (h.a, right ? -1 : 1); break;
+        case kHistory:
+            if (right) return;
+            drag_ = Drag { 4, 0, y, x, 0, -1, false };
+            seekFromX (x);
+            break;
         case kSet: host_->begin (h.a); setPlain (h.a, h.b); host_->end (h.a); host_->commitUndo(); break;
         case kAction:
             if (h.a == aSelectBand && right) { sel_ = h.b; openBandMenu (h.b, p.x, p.y); }
@@ -1103,6 +1135,7 @@ void EqUi::mouseMove (float x, float y, bool shift)
         host_->set (drag_.id, n);
         drag_.moved = true;
     }
+    else if (drag_.kind == 4) seekFromX (x);
     else if (drag_.kind == 3)
     {
         const Pt p = toLogical (x, y);

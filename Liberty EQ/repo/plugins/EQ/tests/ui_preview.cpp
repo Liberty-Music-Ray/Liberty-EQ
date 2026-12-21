@@ -3,6 +3,7 @@
 #include <cairo.h>
 #include <cmath>
 #include <cstdio>
+#include "../source/history.h"
 #include <map>
 #include <random>
 
@@ -63,15 +64,22 @@ private:
 class FakeHost : public ui::Host
 {
 public:
-    FakeHost() { for (const auto& s : eq::allSpecs()) v_[s.id] = eq::defaultNorm (s); shared_ = std::make_shared<eq::SharedState>(); }
+    FakeHost() { for (const auto& s : eq::allSpecs()) v_[s.id] = eq::defaultNorm (s); shared_ = std::make_shared<eq::SharedState>(); hist_.reset (snap()); ab_.reset (snap()); }
     double get (int id) override { return v_[id]; }
     void begin (int) override {}
     void set (int id, double n) override { v_[id] = n; }
     void end (int) override {}
-    void commitUndo() override {}
-    void undo() override {} void redo() override {}
-    bool canUndo() override { return false; } bool canRedo() override { return false; }
-    int abSlot() override { return 0; } void toggleAB() override {}
+    eq::HistoryState snap() { eq::HistoryState s; for (const auto& sp : eq::allSpecs()) s.values.push_back (v_[sp.id]); s.name = name_; return s; }
+    void load (const eq::HistoryState& s) { size_t k = 0; for (const auto& sp : eq::allSpecs()) v_[sp.id] = s.values[k++]; name_ = s.name; }
+    void commitUndo() override { hist_.commit (snap()); }
+    void undo() override { if (hist_.undo()) load (hist_.current()); } void redo() override { if (hist_.redo()) load (hist_.current()); }
+    bool canUndo() override { return hist_.canUndo(); } bool canRedo() override { return hist_.canRedo(); }
+    int historySize() override { return hist_.size(); }
+    int historyPos() override { return hist_.position(); }
+    void seekHistory (int i) override { if (hist_.seek (i)) load (hist_.current()); }
+    int abSlot() override { return ab_.slot(); }
+    void toggleAB() override { load (ab_.swap (snap())); hist_.rebase (snap()); }
+    eq::History hist_; eq::AbSlots ab_;
     eq::SharedState* shared() override { return shared_.get(); }
     void openUrl (const char* u) override { lastUrl = u; }
     std::string lastUrl;
@@ -80,6 +88,7 @@ public:
         for (const auto& s : eq::allSpecs()) v_[s.id] = eq::defaultNorm (s);
         for (const auto& kv : p.values) if (auto* s = eq::findSpec (kv.first)) v_[kv.first] = eq::normFromPlain (*s, kv.second);
         name_ = p.name;
+        commitUndo();
     }
     eq::Preset currentPreset (const std::string& n, const std::string& c) override { eq::Preset p; p.name = n; p.category = c; return p; }
     std::string presetName() override { return name_; }
@@ -189,7 +198,38 @@ int main (int argc, char** argv)
     paint2();
     ui.mouseDown (984 + 60, 688 + 10, false, false, false);
     check (host.lastUrl == "https://hyperfollow.com/LibertyMusicRay", "logo button opens the HyperFollow page");
-    // 7. small window keeps everything
+    // 7. history slider and A/B preset name
+    {
+        const size_t before = (size_t) host.historySize();
+        const eq::Preset* pa = nullptr; const eq::Preset* pb = nullptr;
+        for (const auto& p : eq::factoryPresets()) { if (!pa) pa = &p; else if (!pb && p.name != pa->name) pb = &p; }
+        host.applyPreset (*pa);
+        host.applyPreset (*pb);
+        paint2();
+        check ((size_t) host.historySize() == before + 2, "each preset click is a step in the history");
+        check (host.presetName() == pb->name, "second preset is showing");
+        // drag the slider handle to the far left: back to the start
+        const float hx0 = 712.0f, hw = 170.0f;
+        ui.mouseDown (hx0 + hw, 52, false, false, false); ui.mouseUp (0, 0);
+        check (host.historyPos() == host.historySize() - 1, "clicking the right end of the slider is the newest step");
+        ui.mouseDown (hx0 + hw, 52, false, false, false); ui.mouseMove (hx0 + hw * 0.0f, 52, false); ui.mouseUp (0, 0);
+        check (host.historyPos() == 0, "dragging the slider to the left end goes to the oldest step");
+        paint2();
+        std::snprintf (path, sizeof path, "%s/ui_history.png", outDir); render (ui, 1180, 712, path);
+        // and back to the newest
+        ui.mouseDown (hx0, 52, false, false, false); ui.mouseMove (hx0 + hw, 52, false); ui.mouseUp (0, 0);
+        check (host.historyPos() == host.historySize() - 1 && host.presetName() == pb->name, "dragging right restores the newest step and its preset name");
+        // A/B: B gets its own preset, back on A the name must be A's
+        host.applyPreset (*pa);                 // A shows preset a
+        paint2();
+        ui.mouseDown (740, 25, false, false, false);   // A -> B
+        check (host.abSlot() == 1, "A/B chip switches to B");
+        host.applyPreset (*pb);                 // pick a preset on B
+        paint2();
+        ui.mouseDown (740, 25, false, false, false);   // B -> A
+        check (host.abSlot() == 0 && host.presetName() == pa->name, "back on A, the preset name is A's own");
+    }
+    // 8. small window keeps everything
     std::snprintf (path, sizeof path, "%s/ui_small.png", outDir); render (ui, 700, 500, path);
     std::printf ("%d failures\n", fails);
     return 0;

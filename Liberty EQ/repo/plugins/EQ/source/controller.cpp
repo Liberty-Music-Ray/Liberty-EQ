@@ -110,8 +110,8 @@ tresult PLUGIN_API EqController::initialize (FUnknown* context)
         addUnit (new Unit (name, (UnitID) 40, kRootUnitId));
     }
     for (const auto& s : eq::allSpecs()) parameters.addParameter (new EqParam (s));
-    committed_ = snapshot();
-    ab_[0] = ab_[1] = committed_;
+    hist_.reset ({ snapshot(), presetName_ });
+    ab_.reset (hist_.current());
     return kResultOk;
 }
 
@@ -130,7 +130,7 @@ tresult PLUGIN_API EqController::setComponentState (IBStream* state)
         if (state->read (&v, sizeof (v), nullptr) != kResultOk) break;
         if (eq::indexOfId (id) >= 0) setParamNormalized ((ParamID) id, v);
     }
-    committed_ = snapshot();
+    hist_.rebase ({ snapshot(), presetName_ });
     return kResultOk;
 }
 
@@ -228,38 +228,26 @@ void EqController::applySnapshot (const Snapshot& s)
 
 void EqController::commitUndoPoint()
 {
-    Snapshot now = snapshot();
-    if (now == committed_) return;
-    undo_.push_back (committed_);
-    if (undo_.size() > 100) undo_.erase (undo_.begin());
-    committed_ = std::move (now);
-    redo_.clear();
+    hist_.commit ({ snapshot(), presetName_ });
 }
 
-void EqController::undo()
+void EqController::restoreFromHistory()
 {
-    if (undo_.empty()) return;
-    redo_.push_back (committed_);
-    committed_ = undo_.back();
-    undo_.pop_back();
-    applySnapshot (committed_);
+    applySnapshot (hist_.current().values);
+    presetName_ = hist_.current().name;
 }
 
-void EqController::redo()
-{
-    if (redo_.empty()) return;
-    undo_.push_back (committed_);
-    committed_ = redo_.back();
-    redo_.pop_back();
-    applySnapshot (committed_);
-}
+void EqController::undo() { if (hist_.undo()) restoreFromHistory(); }
+void EqController::redo() { if (hist_.redo()) restoreFromHistory(); }
+void EqController::seekHistory (int index) { if (hist_.seek (index)) restoreFromHistory(); }
 
 void EqController::toggleAB()
 {
-    ab_[slot_] = snapshot();
-    slot_ = 1 - slot_;
-    applySnapshot (ab_[slot_]);
-    committed_ = snapshot();
+    // Each side keeps its own settings and its own preset name.
+    const liberty::eq::HistoryState next = ab_.swap ({ snapshot(), presetName_ });
+    applySnapshot (next.values);
+    presetName_ = next.name;
+    hist_.rebase ({ snapshot(), presetName_ });
 }
 
 void EqController::applyPreset (const eq::Preset& p)

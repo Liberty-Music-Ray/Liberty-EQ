@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "eq_params.h"
+#include "history.h"
 #include "ids.h"
 #include "presets.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
@@ -47,12 +48,15 @@ public:
     void applySnapshot (const Snapshot& s);
 
     void commitUndoPoint();     // call after a change is finished
-    bool canUndo() const { return !undo_.empty(); }
-    bool canRedo() const { return !redo_.empty(); }
+    bool canUndo() const { return hist_.canUndo(); }
+    bool canRedo() const { return hist_.canRedo(); }
     void undo();
     void redo();
+    int historySize() const { return hist_.size(); }
+    int historyPos() const { return hist_.position(); }
+    void seekHistory (int index);   // jump to any saved step
 
-    int activeSlot() const { return slot_; }
+    int activeSlot() const { return ab_.slot(); }
     void toggleAB();            // switches between the A and B settings
 
     void applyPreset (const liberty::eq::Preset& p);
@@ -66,10 +70,9 @@ public:
 
 private:
     std::shared_ptr<liberty::eq::SharedState> shared_;
-    Snapshot committed_;
-    std::vector<Snapshot> undo_, redo_;
-    Snapshot ab_[2];
-    int slot_ = 0;
+    void restoreFromHistory();
+    liberty::eq::History hist_;
+    liberty::eq::AbSlots ab_;
     int lastPhase_ = 0;
     std::string presetName_ = "Init";
     int winW_ = 1100, winH_ = 680;

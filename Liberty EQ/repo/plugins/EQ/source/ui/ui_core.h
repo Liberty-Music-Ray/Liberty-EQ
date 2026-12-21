@@ -27,6 +27,9 @@ public:
     virtual void redo() = 0;
     virtual bool canUndo() = 0;
     virtual bool canRedo() = 0;
+    virtual int historySize() = 0;               // saved steps, oldest first
+    virtual int historyPos() = 0;                // which step is showing
+    virtual void seekHistory (int index) = 0;    // jump to a saved step
     virtual int abSlot() = 0;
     virtual void toggleAB() = 0;
     virtual eq::SharedState* shared() = 0;
@@ -65,7 +68,7 @@ public:
 
 private:
     struct Rect { float x = 0, y = 0, w = 0, h = 0; bool has (float px, float py) const { return px >= x && px <= x + w && py >= y && py <= y + h; } };
-    enum Kind { kKnob, kCycle, kAction, kHandle, kGraph, kMenuItem, kMeterReset, kSet };
+    enum Kind { kKnob, kCycle, kAction, kHandle, kGraph, kMenuItem, kMeterReset, kSet, kHistory };
     struct Hit { Rect r; Kind kind; int a; int b; };
     struct MenuItem { std::string label; int action; int arg; bool header; };
     struct Menu { bool open = false; Rect r; std::vector<MenuItem> items; int scroll = 0; float rowH = 22; };
@@ -81,6 +84,8 @@ private:
     void drawMeters (Canvas& c);
     void drawOverlays (Canvas& c);
     void drawLogo (Canvas& c);
+    void drawHistory (Canvas& c);
+    void seekFromX (float x);
     void gradientText (Canvas& c, const char* text, float x, float y, float h, float size, float t0, float t1);
     void drawFooter (Canvas& c);
     void panel (Canvas& c, const Rect& r, const char* title);

@@ -44,6 +44,9 @@ public:
     void redo() override { c_->redo(); }
     bool canUndo() override { return c_->canUndo(); }
     bool canRedo() override { return c_->canRedo(); }
+    int historySize() override { return c_->historySize(); }
+    int historyPos() override { return c_->historyPos(); }
+    void seekHistory (int i) override { c_->seekHistory (i); }
     int abSlot() override { return c_->activeSlot(); }
     void toggleAB() override { c_->toggleAB(); }
     liberty::eq::SharedState* shared() override { return c_->sharedState().get(); }

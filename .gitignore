@@ -1,3 +1,6 @@
 build/
 *.user
 .vs/
+Liberty EQ/repo/plugins/EQ/tests/dsp_test
+Liberty EQ/repo/plugins/EQ/tests/history_test
+Liberty EQ/repo/plugins/EQ/tests/presets_test

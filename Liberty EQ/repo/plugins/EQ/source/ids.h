@@ -10,7 +10,7 @@ static const Steinberg::FUID kProcessorUID (0x4C494245, 0x52545945, 0x51000001, 
 static const Steinberg::FUID kControllerUID (0x4C494245, 0x52545945, 0x51000001, 0x434F4E54);
 
 constexpr const char* kPluginName = "Liberty EQ";
-constexpr const char* kPluginVersion = "1.0.0";
+constexpr const char* kPluginVersion = "1.0.1";
 constexpr const char* kInstanceMessage = "LibertyEqInstance";
 
 // Saved-state header. Parameters are stored as (id, normalised value) pairs, so a later
